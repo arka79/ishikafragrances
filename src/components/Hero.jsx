@@ -1,9 +1,73 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useCatalogue } from '../data/CatalogueContext.jsx';
-import productImage from '../images/product.jpg';
+import himalayanImage from '../images/slideshow/himalayan.jpeg';
+import mandirImage from '../images/slideshow/mandir.jpeg';
+import forestImage from '../images/slideshow/forest-t.jpeg';
+import chandanImage from '../images/slideshow/precious-chandan.jpeg';
+import tulsiImage from '../images/slideshow/tulsi.jpeg';
+import champaImage from '../images/slideshow/green-champa.jpeg';
+import tubeRoseImage from '../images/slideshow/tube-rose.jpeg';
+import khasabImage from '../images/slideshow/khasab-oudh.jpeg';
+import amberVanillaImage from '../images/slideshow/amber-vanilla.jpeg';
+import subarnaImage from '../images/slideshow/subarna.jpeg';
 
 const WHATSAPP = 'https://wa.me/917872308154';
+const SLIDE_INTERVAL = 4200;
+
+const SLIDES = [
+  {
+    src: himalayanImage,
+    product: 'Himalayan',
+    alt: 'Himalayan agarbatti fragrance bottle against snowy mountain artwork',
+  },
+  {
+    src: mandirImage,
+    product: 'Mandir',
+    alt: 'Mandir agarbatti fragrance bottle with temple artwork',
+  },
+  {
+    src: forestImage,
+    product: 'Forest-T',
+    alt: 'Forest-T jungle tulsi agarbatti fragrance bottle',
+  },
+  {
+    src: chandanImage,
+    product: 'Kesar Chandan',
+    alt: 'Precious Chandan sandal fragrance bottle with sandalwood sticks',
+  },
+  {
+    src: tulsiImage,
+    product: 'Tulsi',
+    alt: 'Tulsi holy basil blend agarbatti fragrance bottle',
+  },
+  {
+    src: champaImage,
+    product: 'Champa',
+    alt: 'Green Champa agarbatti fragrance bottle with champa flowers',
+  },
+  {
+    src: tubeRoseImage,
+    product: 'Tube Rose',
+    alt: 'Tube Rose agarbatti fragrance bottle surrounded by tuberoses',
+  },
+  {
+    src: khasabImage,
+    product: 'Khasab & Oudh',
+    alt: 'Khasab & Oudh agarbatti fragrance bottle with oudh wood chips',
+  },
+  {
+    src: amberVanillaImage,
+    product: 'Amber Vanilla',
+    alt: 'Amber Vanilla agarbatti fragrance bottle with vanilla pods',
+  },
+  {
+    src: subarnaImage,
+    product: 'Subarna',
+    alt: 'Subarna rose and sandal agarbatti fragrance bottle with red roses',
+  },
+];
 
 const TICKER_NAMES = [
   'Bela',
@@ -18,7 +82,6 @@ const TICKER_NAMES = [
   'Tulsi Chandan',
   'Musk',
   'Oudh',
-  '45+ blends',
 ];
 
 const Seal = () => (
@@ -42,11 +105,25 @@ const Seal = () => (
 
 const Hero = () => {
   const { products } = useCatalogue();
-  const featured = products.find((p) => p.name === 'Khasab & Oudh') || products[0];
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
   const lowestPrice = products.reduce(
     (lowest, product) => Math.min(lowest, product.price),
     Infinity
   );
+
+  useEffect(() => {
+    if (paused) return undefined;
+    const timer = window.setInterval(
+      () => setActive((current) => (current + 1) % SLIDES.length),
+      SLIDE_INTERVAL
+    );
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const activeSlide = SLIDES[active];
+  const featured = products.find((p) => p.name === activeSlide.product);
 
   return (
     <section className="hero" id="top">
@@ -84,9 +161,6 @@ const Hero = () => {
 
             <ul className="hero__meta">
               <li>
-                <strong>{products.length}+</strong> signature fragrances
-              </li>
-              <li>
                 <strong>5</strong> fragrance families
               </li>
               <li>
@@ -102,27 +176,53 @@ const Hero = () => {
           </div>
 
           <div className="hero__stage fade-in stagger-2">
-            <div className="stage__arch">
-              <img
-                className="stage__photo"
-                src={productImage}
-                alt="Khasab & Oudh agarbatti fragrance compound in a bottle"
-                width="960"
-                height="1028"
-              />
+            <div
+              className="stage__arch"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              onFocus={() => setPaused(true)}
+              onBlur={() => setPaused(false)}
+            >
+              {SLIDES.map((slide, index) => (
+                <img
+                  key={slide.src}
+                  className={`stage__photo${index === active ? ' is-active' : ''}`}
+                  src={slide.src}
+                  alt={slide.alt}
+                  width="960"
+                  height="1200"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  aria-hidden={index !== active}
+                />
+              ))}
+
+              <div className="stage__dots" role="group" aria-label="Featured fragrances">
+                {SLIDES.map((slide, index) => (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    className={`stage__dot${index === active ? ' is-active' : ''}`}
+                    onClick={() => setActive(index)}
+                    aria-label={`Show ${slide.product}`}
+                    aria-pressed={index === active}
+                  />
+                ))}
+              </div>
             </div>
 
             <Seal />
 
             <div className="stage__card">
               <p className="stage__card-kicker">From the catalogue</p>
-              <p className="stage__card-name">
-                No. {featured.no} — {featured.name}
+              <p className="stage__card-name" aria-live="polite">
+                {featured ? `No. ${featured.no} — ${featured.name}` : activeSlide.product}
               </p>
-              <p className="stage__card-price">
-                ₹{featured.price.toLocaleString('en-IN')}
-                <span>per kg</span>
-              </p>
+              {featured && (
+                <p className="stage__card-price">
+                  ₹{featured.price.toLocaleString('en-IN')}
+                  <span>per kg</span>
+                </p>
+              )}
             </div>
 
             <span className="stage__vertical">Per-kg pricing, always in the open</span>

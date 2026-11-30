@@ -49,18 +49,6 @@ const Products = () => {
   const [sort, setSort] = useState('default');
   const [category, setCategory] = useState('all');
 
-  const categoryCounts = useMemo(
-    () =>
-      products.reduce(
-        (acc, product) => {
-          acc[product.category] = (acc[product.category] || 0) + 1;
-          return acc;
-        },
-        { all: products.length }
-      ),
-    [products]
-  );
-
   const list = useMemo(() => {
     const term = query.trim().toLowerCase();
 
@@ -130,7 +118,6 @@ const Products = () => {
                 aria-pressed={category === c.key}
               >
                 {c.label}
-                <span className="tab__count">{categoryCounts[c.key] || 0}</span>
               </button>
             ))}
           </div>
@@ -155,10 +142,7 @@ const Products = () => {
         </div>
 
         <div className="results">
-          <span>
-            Showing <strong>{list.length}</strong> of <strong>{products.length}</strong>{' '}
-            fragrances
-          </span>
+          <span>Search, filter or sort the range</span>
           <span>Prices in ₹ · per kilogram</span>
         </div>
 

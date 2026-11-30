@@ -22,7 +22,7 @@ const FEATURES = [
   {
     no: '04',
     icon: Star,
-    title: '45+ varieties',
+    title: 'Something for everyone',
     text: 'From Bela and Champa to Sandalwood and Oudh — a scent for every occasion.',
   },
 ];
@@ -76,10 +76,6 @@ const About = () => (
       </div>
 
       <div className="stats fade-in">
-        <div className="stat">
-          <p className="stat__value">45+</p>
-          <p className="stat__label">Signature fragrances</p>
-        </div>
         <div className="stat">
           <p className="stat__value">
             <span>₹</span>950
